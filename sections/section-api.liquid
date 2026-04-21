@@ -1,0 +1,306 @@
+<div>
+  <h2>{{ section.settings.title }}</h2>
+
+  <div class="section-conteiner">
+    {% for block in section.blocks %}
+      {% assign selected_products = block.settings.product_list %}
+
+      {% if selected_products != blank %}
+        {% comment %} <h3>{{ selected_products }}</h3> {% endcomment %}
+
+        {% for product in selected_products limit: 4 %}
+          <div class="product-container">
+            <a href="{{ product.url }}" class="product-link">
+              {% if product.images.size > 0 %}
+                <img
+                  class="img-main"
+                  src="{{ product.featured_image | image_url: width: 300 }}"
+                  alt="{{ product.title }}"
+                >
+              {% endif %}
+
+              {% if product.images.size > 1 %}
+                <img
+                  class="img-hover"
+                  src="{{ product.images[1] | image_url: width: 300 }}"
+                  alt="{{ product.title }}"
+                >
+              {% endif %}
+            </a>
+            <p>{{ product.handle }}</p>
+
+            <p>{{ product.price | money }}</p>
+
+            <button class="add-item-btn" data-variant-id="{{ product.selected_or_first_available_variant.id }}">
+              ADD TO CARD
+            </button>
+
+            {% comment %} {% render 'add-to-cart-button', variant_id: product.variants.first.id %} {% endcomment %}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  let allBtn = document.querySelectorAll('.add-item-btn');
+  allBtn.forEach((button) => {
+    button.addEventListener('click', (e) => {
+      e.preventDefault();
+      const variant_id = button.dataset.variantId;
+      console.log("Відправляю ID:", variant_id);
+
+      fetch(window.Shopify.routes.root + 'cart/add.js', { 
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          }, 
+          body: JSON.stringify({
+            items: [{
+              id: Number(variant_id),
+              quantity: 1
+            }],
+            sections: 'cart-drawer,cart-icon-bubble, header' // оновлення HTML (секції, які є в liquid)
+          })
+        })
+
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Network is no good');
+        }
+        return response.json(); 
+      })
+      .then(data => {
+
+        // 1. ПІДГОТОВКА ПАРСЕРА
+        const parser = new DOMParser(); //створюємо об'єкт DOMParser
+
+        // 2. Лічильник
+        // Отримуємо  HTML від сервера
+          const newBubbleHTML = data.sections['cart-icon-bubble'];
+          // Отримуємо елемент з сторінки
+          const cartIcon = document.querySelector('#cart-icon-bubble');
+
+          if(cartIcon && newBubbleHTML){
+            const bubbleDoc = parser.parseFromString (newBubbleHTML, 'text/html')
+            const bubbleInner = bubbleDoc.querySelector('.shopify-section').innerHTML;
+            cartIcon.innerHTML = bubbleInner;
+          }
+       
+               // 3. Лічильник
+                // Отримуємо  HTML від сервера
+                const newDrawer = data.sections['cart-drawer'];
+                 // Отримуємо елемент з сторінки
+                const drawer = document.querySelector('cart-drawer') 
+
+                if( newDrawer && drawer){
+                  const drawerDoc = parser.parseFromString(newDrawer, 'text/html')
+                  // Шукаємо тільки внутрішній контент кошика
+                const newInnerContent = drawerDoc.querySelector('#CartDrawer');
+                const currentDrawerContent = document.querySelector('#CartDrawer');
+
+                if (currentDrawerContent && newInnerContent) {
+                    // Оновлюємо тільки начинку
+                    currentDrawerContent.innerHTML = newInnerContent.innerHTML;
+                    // Прибираємо клас порожнього кошика (якщо він був)
+                    drawer.classList.remove('is-empty');
+                }
+
+        // 4. ВІДКРИТТЯ
+        setTimeout(() => {
+            if (typeof drawer.open === 'function') {
+                drawer.open();
+            } else {
+                drawer.classList.add('active');
+            }
+        }, 50);
+                } 
+                
+
+              
+
+      })
+      .catch(error => {
+        console.error("Помилка:", error);
+      });
+
+
+    }); // закрили клік
+  }); // закрили foreach
+</script> 
+
+
+
+ {% comment %} <script>
+  let allBtn = document.querySelectorAll('.add-item-btn');
+  allBtn.forEach((button) => {
+    button.addEventListener('click', (e) => {
+      e.preventDefault();
+      const variant_id = button.dataset.variantId;
+      console.log("Відправляю ID:", variant_id);
+
+      fetch(window.Shopify.routes.root + 'cart/add.js', { 
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          }, 
+          body: JSON.stringify({
+            items: [{
+              id: Number(variant_id),
+              quantity: 1
+            }],
+            sections: 'cart-drawer,cart-icon-bubble' // оновлення HTML (секції, які є в liquid)
+          })
+        })
+
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Network is no good');
+        }
+        return response.json(); 
+      })
+      .then(data => {
+
+        // 1. ПІДГОТОВКА ПАРСЕРА
+        const parser = new DOMParser(); //створюємо об'єкт DOMParser
+
+        // 2. Лічильник
+        // Отримуємо  HTML від сервера
+          const newBubbleHTML = data.sections['cart-icon-bubble'];
+          // Отримуємо елемент з сторінки
+          const cartIcon = document.querySelector('#cart-icon-bubble');
+
+          if(cartIcon && newBubbleHTML){
+            const bubbleDoc = parser.parseFromString (newBubbleHTML, 'text/html')
+            const bubbleInner = bubbleDoc.querySelector('.shopify-section').innerHTML;
+            cartIcon.innerHTML = bubbleInner;
+          }
+       
+
+               // 3. Лічильник
+                // Отримуємо  HTML від сервера
+                const newDrawer = data.sections['cart-drawer'];
+                 // Отримуємо елемент з сторінки
+                const drawer = document.querySelector('cart-drawer') 
+
+                if( newDrawer && drawer){
+                  const drawerDoc = parser.parseFromString(newDrawer, 'text/html')
+                  // Шукаємо тільки внутрішній контент кошика
+                const newInnerContent = drawerDoc.querySelector('#CartDrawer');
+                const currentDrawerContent = document.querySelector('#CartDrawer');
+
+                if (currentDrawerContent && newInnerContent) {
+                    // Оновлюємо тільки начинку
+                    currentDrawerContent.innerHTML = newInnerContent.innerHTML;
+                    // Прибираємо клас порожнього кошика (якщо він був)
+                    drawer.classList.remove('is-empty');
+                }
+
+        // 4. ВІДКРИТТЯ
+        setTimeout(() => {
+            if (typeof drawer.open === 'function') {
+                drawer.open();
+            } else {
+                drawer.classList.add('active');
+            }
+        }, 50);
+                } 
+                
+
+              
+
+      })
+      .catch(error => {
+        console.error("Помилка:", error);
+      });
+
+
+    }); // закрили клік
+  }); // закрили foreach
+</script>  {% endcomment %}
+
+<style>
+    #shopify-section-{{ section.id }} .section-conteiner {
+    display: flex;
+    flex-direction: row;
+    gap: 20px; /* Додайте відступ, щоб блоки не злипалися */
+  }
+    #shopify-section-{{section.id}} .add-to-cart{
+    background-color: blue;}
+
+  .product-container{
+  display:flex;
+  flex-direction:column;
+  justify-content: space-around;
+  align-items: left;
+  }
+
+    .product-row{
+    display:flex;
+    flex-direction:row;
+    justify-content: space-beetwen;
+  max-width:90%
+  width:100%;
+  }
+      .product-link {
+      position: relative;
+      display: block;
+      max-width:300px;
+      height:auto;
+    }
+
+    .product-link img {
+      width: 100%;
+      display: block;
+    }
+
+    .img-hover {
+      position: absolute;
+      top: 0;
+      left: 0;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .product-link:hover .img-hover {
+      opacity: 1;
+    }
+</style>
+{% schema %}
+{
+  "name": "section api",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "title section"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product_block",
+      "name": "add product",
+      "settings": [
+        {
+          "type": "product_list",
+          "id": "product_list",
+          "label": "select product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "section api",
+      "blocks": [
+        {
+          "type": "product_block"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

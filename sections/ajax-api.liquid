@@ -1,0 +1,114 @@
+<div class="prod-section" id="prod-section"></div>
+
+<script>
+const placeholderimg = 'https://via.placeholder.com/300x300?text=No+Image';
+
+fetch('/products.json?limit=4')
+  .then(res => res.json())
+  .then(data => {
+    const products = data.products;
+    const container = document.getElementById('prod-section');
+
+    container.innerHTML = '';
+
+    products.forEach(product => {
+      const card = document.createElement('div');
+      card.classList.add('prod-cart');
+
+      // Image
+      const image = document.createElement('img');
+      image.classList.add('prod-img');
+      image.width = 300;
+      image.height = 300;
+      image.alt = product.title;
+
+      let imageUrl = null;
+      if (product.images && product.images.length > 0) {
+        const firstImage = product.images[0];
+        if (typeof firstImage === 'object' && firstImage.src) {
+          imageUrl = firstImage.src;
+        } else if (typeof firstImage === 'string') {
+          imageUrl = firstImage;
+        }
+      }
+      if (imageUrl && !imageUrl.startsWith('http')) {
+        imageUrl = 'https:' + imageUrl;
+      }
+      image.src = imageUrl || placeholderimg;
+
+      // Name
+      const name = document.createElement('p');
+      name.classList.add('prod-name');
+      name.textContent = product.title;
+
+      // Price
+      const priceEl = document.createElement('p');
+      priceEl.classList.add('prod-price');
+      const price = parseFloat(product.variants[0]?.price || 0);
+      priceEl.textContent = '₴' + price.toFixed(2);
+
+      // 🛒 Add to Cart Button (варіант 1)
+      const addBtn = document.createElement('button');
+      addBtn.classList.add('add-to-cart-btn');
+      addBtn.textContent = 'Add to Cart';
+      addBtn.setAttribute('data-variant-id', product.variants[0].id);
+
+      // 🧩 Append elements
+      card.appendChild(image);
+      card.appendChild(name);
+      card.appendChild(priceEl);
+      card.appendChild(addBtn);
+      container.appendChild(card);
+    });
+  })
+  .catch(err => console.error('Помилка завантаження товарів:', err));
+</script>
+
+<style>
+.prod-section {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+}
+.prod-cart {
+  width: 300px; 
+  text-align: center; 
+  border: 1px solid #eee; 
+  border-radius: 12px;
+  padding-bottom: 15px;
+}
+.prod-img {
+  border-radius: 12px 12px 0 0; 
+  object-fit: cover;
+}
+.prod-name {
+  font-weight: 600; 
+  margin: 10px 0;
+}
+.add-to-cart-btn {
+  padding: 10px 20px;
+  margin-top: 10px;
+  background: #000;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.add-to-cart-btn:hover {
+  background: #333;
+}
+</style>
+
+{% schema %}
+{
+  "name": "AJAX API",
+  "tag": "section",
+  "class": "section",
+  "settings": [],
+  "presets": [
+    { "name": "AJAX API" }
+  ]
+}
+{% endschema %}

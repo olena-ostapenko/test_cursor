@@ -1,0 +1,24 @@
+{% schema %}
+{
+  "name": "Product Options",
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "html",
+      "label": "Custom HTML",
+      "default": "<div id='productOptions'>Тут будуть кастомні опції та картинки</div>"
+    }
+  ],
+  "blocks": [],
+  "presets": [
+    {
+      "name": "Product Options Block",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}
+
+<div class="custom-product-options">
+  {{ section.settings.html }}
+</div>

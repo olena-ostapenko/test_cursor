@@ -1,0 +1,144 @@
+<div class="section-title">
+    {{section.settings.title}} 
+</div>
+{% assign some_variable_name = "EXAMPLE!!!" %}
+{% comment %} Shopify section API {% endcomment %}
+{% render 'test-snippet', some_variable_name: some_variable_name %}
+Result 1: {{ some_variable_name }}
+{% assign some_variable_name = 'FINAL' %}
+Result 2: {{ some_variable_name }}
+<script>
+function updateTitle (){
+      //запит - прописати яка саме секція (секція - має бути файл liquid)
+    fetch (window.Shopify.routes.root + '?sections=header')
+    .then(res => {
+        if (!res.ok){
+        throw new Error('Network is not ok')}
+        return res.json()
+    })//res
+    .then(data => {
+        // 1. Отримуємо рядок (Екстракція) з data
+        const titleString = data['header']
+
+        // 2. Створюємо парсер
+      let parser = new DOMParser();
+      let doc = parser.parseFromString(titleString, "text/html");
+
+      // 3. Шукаємо елемент у ВІРТУАЛЬНОМУ документі (doc), а не на сторінці (document)
+      let newTitle = doc.querySelector('.header__heading-link span')
+      if(newTitle){
+   // Змінюємо дані (Трансформація)
+    newTitle.innerHTML = "new title 2"
+    }
+      
+ 
+
+    // 4. Знаходимо реальний елемент на сторінці (document)
+    let realTitle = document.querySelector('.header__heading-link span')
+    if(realTitle){
+        realTitle.innerHTML = newTitle.innerHTML
+    
+    }
+
+
+    })//data
+}//function
+
+updateTitle();
+</script>
+
+{% comment %} <script>
+
+    function updateTitle(){
+        fetch(window.Shopify.routes.root  + "?sections=header")
+    .then(res => {
+        if(!res.ok){
+        throw new Error ('Ntwork is no good')}
+        return res.json()
+    })
+    .then(data => {
+    console.log("Отримані дані:", data)
+
+// 1. Отримуємо рядок (Екстракція)
+const titleString = data['header']
+
+// 2. Створюємо парсер
+const parser = new DOMParser();
+const doc = parser.parseFromString(titleString, 'text/html');
+
+// 3. Шукаємо елемент у ВІРТУАЛЬНОМУ документі (doc), а не на сторінці (document)
+const titleSite = doc.querySelector('.header__heading-link span')
+
+if(titleSite){
+    // Змінюємо дані (Трансформація)
+titleSite.innerHTML = "new api section"
+
+// 4. Знаходимо реальний елемент на сторінці (document)
+const realTitle = document.querySelector('.header__heading-link span')
+if(realTitle){
+    // Вставляємо результат (Завантаження)
+realTitle.innerHTML = titleSite.innerHTML
+}
+}
+
+})
+.catch(error=> {
+console.error('error')}
+)
+}
+
+updateTitle();
+
+</script> {% endcomment %}
+
+
+
+
+{% comment %} 
+📌 Умова:
+
+Виведи список продуктів з поточної колекції.
+
+✅ Вимоги:
+показати:
+назву продукту
+ціну
+якщо продуктів немає → показати "No products found" {% endcomment %}
+
+<div>
+    {% if collection.products.size > 0 %}
+        <p>{{ collection.handle }}</p>
+        <ul>
+        {%for product in collection.products%}
+            <li>
+                <p>{{ product.handle }}</p>
+                {{ product.price | money }}
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+            <p> No product</p>
+    {% endif %}
+    
+
+</div>
+
+{% schema %}
+{
+"name":"test liquid",
+"settings":[
+    {
+    "type":"text",
+    "id": "title",
+    "label": "section title",
+    "default":"for test liquid"
+    },
+],
+"presets" :[
+        {
+         "name":"test liquid"    
+}
+
+]
+}
+{% endschema %}

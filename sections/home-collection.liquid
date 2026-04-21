@@ -1,0 +1,211 @@
+<div>
+  <h2>{{ section.settings.title }}</h2>
+
+  <div class="section-conteiner">
+    {% for block in section.blocks %}
+      {% assign collection_n = collections[block.settings.collection] %}
+
+      {% if collection_n != blanck %}
+        <h3>{{ collection_n.title }}</h3>
+
+        <div class="product-row">
+          {% for product in collection_n.products limit: 4 %}
+            <div class="product-container">
+              <a href="{{ product.url }}" class="product-link">
+                {% if product.images.size > 0 %}
+                  <img
+                    class="img-main"
+                    src="{{ product.featured_image | image_url: width: 300 }}"
+                    alt="{{ product.title }}"
+                  >
+                {% endif %}
+
+                {% if product.images.size > 1 %}
+                  <img
+                    class="img-hover"
+                    src="{{ product.images[1] | image_url: width: 300 }}"
+                    alt="{{ product.title }}"
+                  >
+                {% endif %}
+              </a>
+              <p>{{ product.handle }}</p>
+
+              <p>{{ product.price | money }}</p>
+
+              <button class="add-to-cart_btn" data-variant-id="{{ product.selected_or_first_available_variant.id }}">
+                ADD TO CARD
+              </button>
+
+              {% comment %} {% render 'add-to-cart-button', variant_id: product.variants.first.id %} {% endcomment %}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+<script>
+ document.addEventListener('DOMContentLoaded', function () {
+  const buttons = document.querySelectorAll('.add-to-cart_btn');
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', function (e) {
+      e.preventDefault();
+      let prod_variant = this.dataset.variantId;
+
+      // 1. Додаємо товар
+      fetch('/cart/add.js', {
+        method: 'POST',
+        headers: {
+          'Content-type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify({
+          id: prod_variant,
+          quantity: 1
+        }),
+      })
+      .then(res => res.json())
+      .then(item => {
+        if (item.status) {
+          console.error('Error:', item.description);
+          return;
+        }
+        // 2. Коли товар точно додався, завантажуємо актуальний HTML кошика
+        refreshCartDrawer();
+      })
+      .catch(error => console.error('Fetch error:', error));
+    });
+  });
+
+  function refreshCartDrawer() {
+    // Запитуємо свіжий HTML секції
+    fetch(`${window.location.pathname}?sections=cart-drawer`)
+      .then(res => res.json())
+      .then(json => {
+        const sectionHtml = json['cart-drawer'];
+        if (!sectionHtml) return;
+
+        const parser = new DOMParser();
+        const htmlDoc = parser.parseFromString(sectionHtml, 'text/html');
+        
+        // Вибираємо контент. Спробуємо знайти #CartDrawer або весь вміст секції
+        const newInnerContent = htmlDoc.querySelector('#CartDrawer');
+        const currentDrawerContent = document.querySelector('#CartDrawer');
+        const cartDrawer = document.querySelector('cart-drawer');
+
+        if (currentDrawerContent && newInnerContent) {
+          currentDrawerContent.innerHTML = newInnerContent.innerHTML;
+          
+          // ВАЖЛИВО: Видаляємо клас порожнього кошика, якщо він є у вашій темі
+          cartDrawer.classList.remove('is-empty');
+          // Якщо у вас в темі є обгортка .drawer__inner-empty, її треба приховати
+          const emptyWrapper = cartDrawer.querySelector('.drawer__inner-empty');
+          if (emptyWrapper) emptyWrapper.style.display = 'none';
+        }
+
+        // 3. Оновлюємо бабл (лічильник)
+        updateBubble();
+
+        // 4. Відкриваємо дровер
+        if (cartDrawer) {
+          if (typeof cartDrawer.open === 'function') {
+            cartDrawer.open();
+          } else {
+            cartDrawer.classList.add('active');
+          }
+        }
+      });
+  }
+
+  function updateBubble() {
+    fetch('/cart.js')
+      .then(res => res.json())
+      .then(cart => {
+        const bubble = document.querySelector('.cart-count-bubble span');
+        if (bubble) bubble.textContent = cart.item_count;
+        
+        // Якщо бабл був прихований (0 товарів), робимо його видимим
+        const bubbleWrapper = document.querySelector('.cart-count-bubble');
+        if (bubbleWrapper) bubbleWrapper.classList.remove('hidden');
+      });
+  }
+});
+</script>
+
+
+
+<style>
+  .product-container{
+  display:flex;
+  flex-direction:column;
+  justify-content: space-around;
+  align-items: left;
+  }
+
+    .product-row{
+    display:flex;
+    flex-direction:row;
+    justify-content: space-beetwen;
+  max-width:90%
+  width:100%;
+  }
+      .product-link {
+      position: relative;
+      display: block;
+      max-width:300px;
+      height:auto;
+    }
+
+    .product-link img {
+      width: 100%;
+      display: block;
+    }
+
+    .img-hover {
+      position: absolute;
+      top: 0;
+      left: 0;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .product-link:hover .img-hover {
+      opacity: 1;
+    }
+</style>
+{% schema %}
+{
+  "name": "home collection",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "title section"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection_block",
+      "name": "collection",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "select collection"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "home collection",
+      "blocks": [
+        {
+          "type": "collection_block"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
