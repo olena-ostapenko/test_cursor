@@ -1,0 +1,556 @@
+{% liquid
+  assign products_source = section.settings.collection.products
+  assign products_limit = section.settings.products_to_show
+  assign items_per_row = section.settings.items_per_view | at_least: 1
+  assign card_bg = section.settings.card_color
+  assign card_bg_enabled = section.settings.card_background_enabled
+%}
+
+<section id="shopify-section-{{ section.id }}" class="ai-best color-{{ section.settings.color_scheme }} gradient">
+  <div class="ai-best__container page-width">
+    <div class="ai-best__header">
+      {% if section.settings.heading != blank %}
+        <h2 class="ai-best__title">{{ section.settings.heading | escape }}</h2>
+      {% endif %}
+    </div>
+
+    <div class="ai-best__carousel">
+      <button
+        type="button"
+        class="ai-best__arrow ai-best__arrow--prev"
+        aria-label="Scroll products left"
+        data-scroll-prev
+      >
+        <img
+          src="https://cdn.shopify.com/s/files/1/0690/5433/3063/files/simple-line-icons_arrow-up.svg?v=1776861876"
+          class="ai-best__arrow-icon ai-best__arrow-icon--prev"
+          width="20"
+          height="20"
+          alt=""
+          aria-hidden="true"
+        >
+      </button>
+
+      <div class="ai-best__track" data-products-track>
+        {% if section.settings.collection != blank and products_source.size > 0 %}
+          {% for product in products_source limit: products_limit %}
+            {% assign rating_value = product.metafields.reviews.rating.value | default: 5 %}
+            {% assign rating_count = product.metafields.reviews.rating_count | default: 0 %}
+
+            <article class="ai-best-card">
+              <a href="{{ product.url }}" class="ai-best-card__image-link" aria-label="{{ product.title | escape }}">
+                {% if product.featured_image != blank %}
+                  {{
+                    product.featured_image
+                    | image_url: width: 900
+                    | image_tag:
+                      class: 'ai-best-card__image',
+                      widths: '240, 360, 480, 720, 900',
+                      sizes: '(max-width: 749px) 70vw, 260px',
+                      loading: 'lazy',
+                      alt: product.featured_image.alt | default: product.title
+                  }}
+                {% else %}
+                  {{ 'product-1' | placeholder_svg_tag: 'ai-best-card__image ai-best-card__image--placeholder' }}
+                {% endif %}
+              </a>
+
+              <div class="ai-best-card__body">
+                <div class="ai-best-card__rating" aria-label="Rated {{ rating_value }} out of 5">
+                  <span class="ai-best-card__stars" aria-hidden="true">
+                    <img src="https://cdn.shopify.com/s/files/1/0690/5433/3063/files/star.svg?v=1776862027" width="14" height="14" alt="" aria-hidden="true">
+                    <img src="https://cdn.shopify.com/s/files/1/0690/5433/3063/files/star.svg?v=1776862027" width="14" height="14" alt="" aria-hidden="true">
+                    <img src="https://cdn.shopify.com/s/files/1/0690/5433/3063/files/star.svg?v=1776862027" width="14" height="14" alt="" aria-hidden="true">
+                    <img src="https://cdn.shopify.com/s/files/1/0690/5433/3063/files/star.svg?v=1776862027" width="14" height="14" alt="" aria-hidden="true">
+                    <img src="https://cdn.shopify.com/s/files/1/0690/5433/3063/files/star.svg?v=1776862027" width="14" height="14" alt="" aria-hidden="true">
+                  </span>
+                  {% if rating_count != 0 %}
+                    <span class="ai-best-card__rating-count">({{ rating_count }})</span>
+                  {% endif %}
+                </div>
+
+                <h3 class="ai-best-card__title">
+                  <a href="{{ product.url }}">{{ product.title | escape }}</a>
+                </h3>
+
+                {% if product.vendor != blank %}
+                  <p class="ai-best-card__vendor">{{ product.vendor | escape }}</p>
+                {% endif %}
+
+                <p class="ai-best-card__price">
+                  {% if product.compare_at_price > product.price %}
+                    <span class="ai-best-card__price-sale">{{ product.price | money }}</span>
+                    <s class="ai-best-card__price-compare">{{ product.compare_at_price | money }}</s>
+                  {% else %}
+                    {{ product.price | money }}
+                  {% endif %}
+                </p>
+
+                <a class="ai-best-card__button button" href="{{ product.url }}">
+                  {{ section.settings.button_label | escape }}
+                </a>
+              </div>
+            </article>
+          {% endfor %}
+        {% else %}
+          {% for i in (1..4) %}
+            <article class="ai-best-card">
+              {{ 'product-1' | placeholder_svg_tag: 'ai-best-card__image ai-best-card__image--placeholder' }}
+              <div class="ai-best-card__body">
+                <div class="ai-best-card__rating" aria-label="Rated 5 out of 5">
+                  <span class="ai-best-card__stars" aria-hidden="true">
+                    <img src="https://cdn.shopify.com/s/files/1/0690/5433/3063/files/star.svg?v=1776862027" width="14" height="14" alt="" aria-hidden="true">
+                    <img src="https://cdn.shopify.com/s/files/1/0690/5433/3063/files/star.svg?v=1776862027" width="14" height="14" alt="" aria-hidden="true">
+                    <img src="https://cdn.shopify.com/s/files/1/0690/5433/3063/files/star.svg?v=1776862027" width="14" height="14" alt="" aria-hidden="true">
+                    <img src="https://cdn.shopify.com/s/files/1/0690/5433/3063/files/star.svg?v=1776862027" width="14" height="14" alt="" aria-hidden="true">
+                    <img src="https://cdn.shopify.com/s/files/1/0690/5433/3063/files/star.svg?v=1776862027" width="14" height="14" alt="" aria-hidden="true">
+                  </span>
+                </div>
+                <h3 class="ai-best-card__title">Sample Product</h3>
+                <p class="ai-best-card__vendor">Brand name</p>
+                <p class="ai-best-card__price">{{ 7000 | money }}</p>
+                <span class="ai-best-card__button button button--secondary">{{ section.settings.button_label | escape }}</span>
+              </div>
+            </article>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      <button
+        type="button"
+        class="ai-best__arrow ai-best__arrow--next"
+        aria-label="Scroll products right"
+        data-scroll-next
+      >
+        <img
+          src="https://cdn.shopify.com/s/files/1/0690/5433/3063/files/simple-line-icons_arrow-up.svg?v=1776861876"
+          class="ai-best__arrow-icon ai-best__arrow-icon--next"
+          width="20"
+          height="20"
+          alt=""
+          aria-hidden="true"
+        >
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  #shopify-section-{{ section.id }}.ai-best {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+    --items-per-row: {{ items_per_row }};
+    --track-gap: 1rem;
+    {% if card_bg_enabled %}
+      --ai-card-color: {{ card_bg }};
+    {% else %}
+      --ai-card-color: transparent;
+    {% endif %}
+  }
+
+  #shopify-section-{{ section.id }} .ai-best__container {
+    position: relative;
+    padding: 0 60px;
+    overflow: visible;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best__header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.25rem;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best__title {
+    margin: 0;
+    font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+    line-height: 1.1;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best__carousel {
+    position: relative;
+    overflow: visible !important;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best__arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 999;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid #e5e5e5;
+    background: #ffffff;
+    color: rgb(var(--color-foreground));
+    border-radius: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transform: translateY(-50%);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best__arrow:hover {
+    transform: translateY(calc(-50% - 1px));
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+  }
+
+  #shopify-section-{{ section.id }} .ai-best__arrow--prev {
+    left: -50px;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best__arrow--next {
+    right: -50px;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best__arrow-icon--prev {
+    transform: rotate(180deg);
+  }
+
+  #shopify-section-{{ section.id }} .ai-best__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% / var(--items-per-row)) - ((var(--items-per-row) - 1) * 1rem / var(--items-per-row)));
+    gap: var(--track-gap);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best-card {
+    scroll-snap-align: start;
+    border-radius: 0.75rem;
+    background: var(--ai-card-color);
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best-card__body {
+    padding: 8px;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best-card__image-link,
+  #shopify-section-{{ section.id }} .ai-best-card__image {
+    display: block;
+    width: 100%;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best-card__image {
+    object-fit: cover;
+    aspect-ratio: 1 / 1;
+    height: auto;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best-card__image--placeholder {
+    background: rgba(127, 127, 127, 0.12);
+  }
+
+  #shopify-section-{{ section.id }} .ai-best-card__rating {
+    margin-top: 0.55rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best-card__stars {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best-card__rating-count {
+    opacity: 0.8;
+    font-size: 0.75rem;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best-card__title {
+    margin: 0.35rem 0 0.1rem;
+    font-size: 1.15rem;
+    line-height: 1.2;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best-card__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best-card__vendor {
+    margin: 0;
+    font-size: 0.9rem;
+    opacity: 0.85;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best-card__price {
+    margin: 0.45rem 0 0;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best-card__price-sale {
+    margin-right: 0.35rem;
+    color: #cc4b1f;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best-card__price-compare {
+    opacity: 0.65;
+    font-size: 0.85rem;
+  }
+
+  #shopify-section-{{ section.id }} .ai-best-card__button {
+    display: block;
+    margin-top: 0.65rem;
+    min-height: 2.2rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    padding-inline: 1rem;
+  }
+
+  @media screen and (max-width: 1199px) {
+    #shopify-section-{{ section.id }} .ai-best__container {
+      padding: 0;
+    }
+
+    #shopify-section-{{ section.id }} .ai-best__arrow--prev {
+      left: 5px;
+    }
+
+    #shopify-section-{{ section.id }} .ai-best__arrow--next {
+      right: 5px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} .ai-best__track {
+      grid-auto-columns: minmax(70vw, 70vw);
+    }
+
+    #shopify-section-{{ section.id }} .ai-best__arrow {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const sectionId = '{{ section.id }}';
+    const sectionDomId = `shopify-section-${sectionId}`;
+    const registry = (window.__aiBestCarouselRegistry = window.__aiBestCarouselRegistry || {});
+
+    function resolveSectionRootFromEventTarget(target) {
+      if (!target || !target.querySelector) return null;
+      if (target.id === sectionDomId) return target;
+      return target.querySelector(`#${sectionDomId}`) || target.closest(`#${sectionDomId}`);
+    }
+
+    function setArrowState(button, isVisible) {
+      if (!button) return;
+      button.style.opacity = isVisible ? '1' : '0';
+      button.style.pointerEvents = isVisible ? 'auto' : 'none';
+    }
+
+    function initCarousel() {
+      const sectionRoot = this;
+      if (!sectionRoot || !sectionRoot.querySelector) return;
+
+      if (registry[sectionId] && typeof registry[sectionId].destroy === 'function') {
+        registry[sectionId].destroy();
+      }
+
+      const track = this.querySelector('[data-products-track]');
+      const prevBtn = this.querySelector('[data-scroll-prev]');
+      const nextBtn = this.querySelector('[data-scroll-next]');
+      if (!track || !prevBtn || !nextBtn) return;
+
+      let resizeObserver;
+      let rafId;
+
+      function updateArrowVisibility() {
+        if (!track.isConnected) return;
+
+        if (window.matchMedia('(max-width: 749px)').matches) {
+          setArrowState(prevBtn, false);
+          setArrowState(nextBtn, false);
+          return;
+        }
+
+        if (track.clientWidth === 0 || track.scrollWidth === 0) {
+          setArrowState(prevBtn, false);
+          setArrowState(nextBtn, false);
+          return;
+        }
+
+        const maxScrollLeft = track.scrollWidth - track.clientWidth;
+        const hasOverflow = maxScrollLeft > 2;
+
+        if (!hasOverflow) {
+          setArrowState(prevBtn, false);
+          setArrowState(nextBtn, false);
+          return;
+        }
+
+        const atStart = track.scrollLeft <= 1;
+        const atEnd = track.scrollLeft >= maxScrollLeft - 1;
+        setArrowState(prevBtn, !atStart);
+        setArrowState(nextBtn, !atEnd);
+      }
+
+      function ensureMeasuredUpdate() {
+        if (track.clientWidth > 0 && track.scrollWidth > 0) {
+          updateArrowVisibility();
+          return;
+        }
+
+        let attempts = 0;
+        const maxAttempts = 30;
+        const checkSize = () => {
+          attempts += 1;
+          if (track.clientWidth > 0 && track.scrollWidth > 0) {
+            updateArrowVisibility();
+            return;
+          }
+          if (attempts < maxAttempts) {
+            rafId = window.requestAnimationFrame(checkSize);
+          }
+        };
+        rafId = window.requestAnimationFrame(checkSize);
+      }
+
+      function getStep() {
+        const firstCard = track.querySelector('.ai-best-card');
+        const cardWidth = firstCard ? firstCard.getBoundingClientRect().width : 240;
+        const styles = window.getComputedStyle(track);
+        const gap = parseFloat(styles.columnGap || styles.gap || '16');
+        return cardWidth + gap;
+      }
+
+      function scrollToNext() {
+        track.scrollBy({ left: getStep(), behavior: 'smooth' });
+      }
+
+      function scrollToPrev() {
+        track.scrollBy({ left: -getStep(), behavior: 'smooth' });
+      }
+
+      prevBtn.addEventListener('click', scrollToPrev);
+      nextBtn.addEventListener('click', scrollToNext);
+      track.addEventListener('scroll', updateArrowVisibility, { passive: true });
+      window.addEventListener('resize', ensureMeasuredUpdate);
+      window.addEventListener('load', ensureMeasuredUpdate, { once: true });
+
+      if ('ResizeObserver' in window) {
+        resizeObserver = new ResizeObserver(ensureMeasuredUpdate);
+        resizeObserver.observe(track);
+      }
+
+      ensureMeasuredUpdate();
+      window.setTimeout(ensureMeasuredUpdate, 250);
+      window.setTimeout(ensureMeasuredUpdate, 800);
+
+      registry[sectionId] = {
+        destroy() {
+          prevBtn.removeEventListener('click', scrollToPrev);
+          nextBtn.removeEventListener('click', scrollToNext);
+          track.removeEventListener('scroll', updateArrowVisibility);
+          window.removeEventListener('resize', ensureMeasuredUpdate);
+          if (resizeObserver) resizeObserver.disconnect();
+          if (rafId) window.cancelAnimationFrame(rafId);
+        }
+      };
+    }
+
+    function boot(sectionRoot) {
+      if (!sectionRoot) return;
+      initCarousel.call(sectionRoot);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        boot(document.getElementById(sectionDomId));
+      });
+    } else {
+      boot(document.getElementById(sectionDomId));
+    }
+
+    document.addEventListener('shopify:section:load', (event) => {
+      const sectionRoot = resolveSectionRootFromEventTarget(event.target);
+      if (!sectionRoot) return;
+      boot(sectionRoot);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "AI Best Sellers",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section heading",
+      "default": "OUR BEST SELLERS"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show (total)",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "items_per_view",
+      "label": "Visible cards per row",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "card_background_enabled",
+      "label": "Показати фон карток",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "card_color",
+      "label": "Колір фону карток і кнопки",
+      "default": "#ffffff"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Create Yours"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "AI Best Sellers"
+    }
+  ]
+}
+{% endschema %}
